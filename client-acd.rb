@@ -41,6 +41,7 @@ mongocalls = settings.mongo_connection['calls']
 
 ##### end of db config #######
 
+###BY test modify ###
 
 ################ TWILLO CONFIG ################
 
@@ -165,6 +166,14 @@ get '/websocket' do
 end ### End get /websocket
 
 
+
+#Handle incoming SMS messages
+get '/smsinbound' do
+  twiml = Twilio::TwiML::Response.new do |r|
+    r.Message "Hey Monkey. Thanks for the message!"
+  end
+  twiml.text
+end
 
 # Handle incoming voice calls.. 
 # You point your inbound Twilio phone number inside your Twilio account to this url, such as https://yourserver.com/voice
