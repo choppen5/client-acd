@@ -193,7 +193,8 @@ post '/voice' do
             r.Say("Please wait for the next availible agent ")
             r.Enqueue(dialqueue)
         else      #send to best agent   
-            r.Dial(:timeout=>"10", :action=>"/handledialcallstatus", :callerId => callerid)  do |d|
+           # r.Dial(:timeout=>"10", :action=>"/handledialcallstatus", :callerId => callerid)  do |d|
+           r.Dial(:timeout=>"10",:record=>"record-from-answer", :callerId => callerid, :method => "GET", :action=>"http://yardidhruv-touchpoint.cs62.force.com/Click2Dial/services/apexrest/TwilioCalls/TouchPoint?FromNumber=#{callerid}")  do |d| 
                 logger.debug("dialing client #{client_name}")
 
                 agentinfo = { _id: sid, agent: client_name, status: "Ringing" }
@@ -251,8 +252,10 @@ post '/dial' do
 
 
     response = Twilio::TwiML::Response.new do |r|
-        # outboudn dialing (from client) must have a :callerId    
-        r.Dial :callerId => dial_id do |d|
+        # outboudn dialing (from client) must have a :callerId 
+        # Yet to Recording feature and Callduration tracking 
+       # r.Dial :callerId => dial_id do |d|
+        r.Dial(:record=>"record-from-answer", :callerId => dial_id, :method => "GET", :action=>"http://yardidhruv-touchpoint.cs62.force.com/Click2Dial/services/apexrest/TwilioCalls/TouchPoint?ToNumber=#{number}")  do |d|
           d.Number number
         end
     end
