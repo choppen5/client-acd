@@ -193,7 +193,8 @@ post '/voice' do
             r.Say("Please wait for the next availible agent ")
             r.Enqueue(dialqueue)
         else      #send to best agent   
-            r.Dial(:timeout=>"10", :action=>"/handledialcallstatus", :callerId => callerid)  do |d|
+           # r.Dial(:timeout=>"10", :action=>"/handledialcallstatus", :callerId => callerid)  do |d|
+           r.Dial(:timeout=>"10",:record=>"record-from-answer", :callerId => callerid, :method => "GET", :action=>"http://yardidhruv-touchpoint.cs62.force.com/Click2Dial/services/apexrest/TwilioCalls/TouchPoint?FromNumber=#{callerid}")  do |d| 
                 logger.debug("dialing client #{client_name}")
 
                 agentinfo = { _id: sid, agent: client_name, status: "Ringing" }
@@ -251,8 +252,10 @@ post '/dial' do
 
 
     response = Twilio::TwiML::Response.new do |r|
-        # outboudn dialing (from client) must have a :callerId    
-        r.Dial :callerId => dial_id do |d|
+        # outboudn dialing (from client) must have a :callerId 
+        # Yet to Recording feature and Callduration tracking 
+       # r.Dial :callerId => dial_id do |d|
+        r.Dial(:record=>"record-from-answer", :callerId => dial_id, :method => "GET", :action=>"http://yardidhruv-touchpoint.cs62.force.com/Click2Dial/services/apexrest/TwilioCalls/TouchPoint?ToNumber=#{number}")  do |d|
           d.Number number
         end
     end
@@ -320,6 +323,26 @@ get '/getcallerid' do
 end
 
 #ajax request from Web UI, acccepts a casllsid, do a REST call to redirect to /hold
+post '/voicemail' do
+    from = params[:from]  #agent name
+    callsid = params[:callsid]  #call sid the agent has for their leg
+    calltype = params[:calltype]
+
+
+    @client = Twilio::REST::Client.new(account_sid, auth_token)
+    if calltype == "Inbound"  #get parentcallsid
+      callsid = @client.account.calls.get(callsid).parent_call_sid  #parent callsid is the customer leg of the call for inbound
+    end
+
+
+    puts "callsid = #{callsid} for calltype = #{calltype}"
+    
+    customer_call = @client.account.calls.get(callsid)
+    customer_call.update(:url => "#{request.base_url}/hold",
+                 :method => "POST", :Status => "completed")  
+    puts customer_call.to
+end
+
 post '/request_hold' do
     from = params[:from]  #agent name
     callsid = params[:callsid]  #call sid the agent has for their leg

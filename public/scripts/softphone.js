@@ -1,4 +1,5 @@
 // Page loaded
+//added comment
 $(function() {
 
     // ** Application container ** //
@@ -97,6 +98,7 @@ $(function() {
         $("#action-buttons > .hold").hide();
         $("#action-buttons > .unhold").hide();
         $("#action-buttons > .hangup").hide();
+        $("#action-buttons > .voicemail").hide();
         $('div.agent-status').hide();
         $("#number-entry > input").val("");
     }
@@ -108,6 +110,7 @@ $(function() {
         $("#action-buttons > .hold").hide();
         $("#action-buttons > .unhold").hide();
         $("#action-buttons > .hangup").hide();
+        $("#action-buttons > .voicemail").hide();
     }
 
     SP.functions.setOnCallState = function() {
@@ -115,6 +118,7 @@ $(function() {
         $("#action-buttons > .answer").hide();
         $("#action-buttons > .call").hide();
         $("#action-buttons > .mute").show();
+        $("#action-buttons > .voicemail").show();
 
         //can not hold outbound calls, so disable this
         if (SP.calltype == "Inbound") {
@@ -271,6 +275,17 @@ $(function() {
     $("#action-buttons > button.hangup").click( function( ) {
       Twilio.Device.disconnectAll();
     });
+    
+     $("#action-buttons > button.voicemail").click( function( ) {
+         alert("Test Button Click");
+         $.post("/voicemail", { "from":SP.username, "callsid":conn.parameters.CallSid, "calltype":SP.calltype }, function(data) {
+             //Todo: handle errors
+             //Todo: change status in future
+             //SP.functions.attachUnHold(conn, data);
+
+          });
+      
+    });
 
     // Wire the ready / not ready buttons up to the server-side status change functions
     $("#agent-status-controls > button.ready").click( function( ) {
@@ -356,7 +371,10 @@ $(function() {
 
         console.dir(conn);
         var  status = "";
-
+        var callSid = conn.parameters.CallSid;
+        console.log("callSid------>" + callSid);
+        console.log("connectingforcallsid...");
+     // alert("cleanednumber = " + callSid);  
         var callNum = null;
         if (conn.parameters.From) {
           callNum = conn.parameters.From;
