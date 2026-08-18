@@ -2,7 +2,7 @@ require 'rubygems'
 require 'sinatra'
 require 'sinatra-websocket'
 require 'twilio-ruby'
-require 'json/ext' # required for .to_json
+require 'json' # required for .to_json
 require 'mongo'
 require 'logger'
 
